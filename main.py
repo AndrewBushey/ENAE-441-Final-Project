@@ -3,9 +3,12 @@ import numpy as np
 import scipy
 
 
+
+
 # project constants
 mu = 3.986004418e14     # m^3 / s^2
 omega = 7.292115e-5     # rad / s
+
 
 # switch for part 3 where there is no update yet
 measurment = True
@@ -142,9 +145,36 @@ def kalman(X, P, dt, data):
 
 
 
-def plot3(P_minus):
-    pass
+def plot3(P_minus, data):
 
+    # get time at each measurment (correlates to each k)
+    time = data[:,0]
+
+    # reform P into matrix
+    P_minus = np.reshape(P_minus, (6,6))
+
+    labels = ['x', 'y', 'z', 'xdot', 'ydot', 'zdot']
+    units = ['Position (m)', 'Position (m)', 'Position (m)', 'Velocity (m/s)', 'Velocity (m/s)', 'Velocity (m/s)']
+
+    fig, ax = plt.subplots(2, 3, figsize=(15, 8))
+
+    for i in range(6):
+        row = i // 3
+        col = i % 3
+
+        # 3*sigma standard deviation
+        std = 3 * np.sqrt(P_minus[:, i, i])
+
+        # plot 3*sigma bounds around mean zero
+        ax[row, col].plot(time, np.zeros(len(time)), color='black')
+        ax[row, col].fill_between(time, -std, std,color='red', alpha=0.35)
+        ax[row, col].set_title(labels[i])
+        ax[row, col].set_ylabel(units[i])
+        ax[row, col].set_xlabel('Time (s)')
+        ax[row, col].grid(True)
+
+    plt.tight_layout()
+    plt.show()
 
 
 
