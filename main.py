@@ -7,6 +7,9 @@ import scipy
 mu = 3.986004418e14     # m^3 / s^2
 omega = 7.292115e-5     # rad / s
 
+# switch for part 3 where there is no update yet
+measurment = True
+
 
 
 
@@ -114,22 +117,56 @@ def update():
 
 
 
+def kalman(X, P, dt, data):
+
+    # pull variables from data
+    time = data[0]
+    station_id = data[1]
+    rho_measurment = data[2]
+    rho_dot_measurement = data[3]
+
+    # reshape p
+    P = np.reshape(P, (6,6))
+
+    # propigate state to get states right at measurment
+    X_minus, P_minus = predict(X, P, dt)
+
+    if measurment == True:
+        # update state with new measurment
+        X_plus, P_plus = update(X_minus, P_minus, station_id, rho_measurment, rho_dot_measurement)
+        
+        return [X_minus, P_minus.flatten(), X_plus, P_plus.flatten()]
+    else:
+        return [X_minus, P_minus.flatten(), np.zeros(np.size(X)), np.zeros(np.size(P))]
+
+
+
+
+def plot3(P_minus):
+    pass
+
+
+
+
 
 ## start running filter
-
 data = load_numpy_data('Project-Measurements-East.npy')
-time = data[:,0]
-station_id = data[:,1]
-rho_measurment = data[:,2]
-rho_dot_measurement = data[:,3]
+
+X_minus = np.zeros(len(data), 6)
+P_minus = np.zeros(len(data), 36)
+
+X_plus = np.zeros(len(data), 6)
+P_plus = np.zeros(len(data), 36)
 
 for i in range(len(data)):
-    t = time[i]
-    station = station_id[i]
-    rho = rho_measurment[i]
-    rho_dot = rho_dot_measurement[i]
 
+    # get delta time
     if i == 0:
         dt = 0
     else:
-        dt = time[i] - time[i-1]
+        dt = data[i,0] - data[i-1,0]
+
+    [X_minus, P_minus, X_plus, P_plus] = kalman(X_plus[i-1,:], P_plus[i-1,:], dt, data[i,:])
+
+# plotting code for problem 3
+plot3(P_minus)
